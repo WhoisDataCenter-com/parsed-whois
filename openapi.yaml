@@ -1,0 +1,342 @@
+openapi: 3.0.3
+
+info:
+  title: Free Parsed WHOIS API
+  version: 1.0.0
+  description: >
+    Get clean and structured WHOIS data for any domain name with the
+    WhoisDataCenter Parsed WHOIS API. Access domain dates, registrar details,
+    registrant information, administrative contacts, billing contacts,
+    technical contacts, nameservers, and domain statuses.
+
+  contact:
+    name: WhoisDataCenter
+    url: https://whoisdatacenter.com
+
+servers:
+  - url: https://api.whoisdatacenter.com/v4
+    description: WhoisDataCenter Production API
+
+paths:
+  /domain/whois/parsed:
+    get:
+      summary: Parsed WHOIS Lookup
+      description: >
+        Get clean and structured WHOIS data for a domain name.
+        The response groups WHOIS information into easy-to-use sections
+        such as dates, registrar, registrant, administrative, billing,
+        technical, nameservers, and statuses.
+
+      operationId: getParsedWhois
+
+      tags:
+        - Parsed WHOIS
+
+      security:
+        - bearerAuth: []
+
+      parameters:
+        - name: domain
+          in: query
+          required: true
+          description: Domain name to look up.
+          schema:
+            type: string
+          example: marketxy.com
+
+        - name: format
+          in: query
+          required: false
+          description: Response format. Default is json.
+          schema:
+            type: string
+            enum:
+              - json
+              - xml
+              - csv
+            default: json
+
+      responses:
+        '200':
+          description: Parsed WHOIS data returned successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParsedWhoisResponse'
+
+              example:
+                execution_time_ms: 2076
+                status: true
+                data:
+                  domain_name: marketxy.com
+                  query_time: "2026-05-12 11:27:03"
+
+                  dates:
+                    create_date: "2024-10-09"
+                    update_date: "2025-07-12"
+                    expiry_date: "2034-10-09"
+
+                  registrar:
+                    id: "1068"
+                    name: "NAMECHEAP INC"
+                    url: "http://www.namecheap.com"
+                    whois_server: "whois.namecheap.com"
+
+                  registrant:
+                    name: "Redacted for Privacy"
+                    company: "Privacy service provided by Withheld for Privacy ehf"
+                    email: "226954c46487463d9eee2ab909daafd5.protect@withheldforprivacy.com"
+                    phone: "+354.4212434"
+                    fax: ""
+                    address: "Kalkofnsvegur 2"
+                    city: "Reykjavik"
+                    state: "Capital Region"
+                    zip: "101"
+                    country: "IS"
+
+                  administrative:
+                    name: "Redacted for Privacy"
+                    company: "Privacy service provided by Withheld for Privacy ehf"
+                    email: "226954c46487463d9eee2ab909daafd5.protect@withheldforprivacy.com"
+                    phone: "+354.4212434"
+                    fax: ""
+                    address: "Kalkofnsvegur 2"
+                    city: "Reykjavik"
+                    state: "Capital Region"
+                    zip: "101"
+                    country: "IS"
+
+                  billing:
+                    name: ""
+                    company: ""
+                    email: ""
+                    phone: ""
+                    fax: ""
+                    address: ""
+                    city: ""
+                    state: ""
+                    zip: ""
+                    country: ""
+
+                  technical:
+                    name: "Redacted for Privacy"
+                    company: "Privacy service provided by Withheld for Privacy ehf"
+                    email: "226954c46487463d9eee2ab909daafd5.protect@withheldforprivacy.com"
+                    phone: "+354.4212434"
+                    fax: ""
+                    address: "Kalkofnsvegur 2"
+                    city: "Reykjavik"
+                    state: "Capital Region"
+                    zip: "101"
+                    country: "IS"
+
+                  nameservers:
+                    - "cass.ns.cloudflare.com"
+                    - "gerald.ns.cloudflare.com"
+
+                  statuses:
+                    - "clientTransferProhibited https://icann.org/epp#clientTransferProhibited"
+
+        '400':
+          description: Invalid or missing domain parameter.
+
+        '401':
+          description: Invalid or missing API key.
+
+        '403':
+          description: Access denied.
+
+        '404':
+          description: WHOIS data was not found for the domain.
+
+        '429':
+          description: Rate limit exceeded.
+
+        '500':
+          description: Internal server error.
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API Key
+      description: >
+        Enter your WhoisDataCenter API key as a Bearer token.
+
+  schemas:
+
+    ParsedWhoisResponse:
+      type: object
+      properties:
+
+        execution_time_ms:
+          type: integer
+          description: API execution time in milliseconds.
+          example: 2076
+
+        status:
+          type: boolean
+          description: Shows whether the API request was successful.
+          example: true
+
+        data:
+          $ref: '#/components/schemas/ParsedWhoisData'
+
+    ParsedWhoisData:
+      type: object
+      properties:
+
+        domain_name:
+          type: string
+          description: Domain name.
+          example: marketxy.com
+
+        query_time:
+          type: string
+          nullable: true
+          description: Date and time when the WHOIS data was collected.
+          example: "2026-05-12 11:27:03"
+
+        dates:
+          $ref: '#/components/schemas/DomainDates'
+
+        registrar:
+          $ref: '#/components/schemas/Registrar'
+
+        registrant:
+          $ref: '#/components/schemas/WhoisContact'
+
+        administrative:
+          $ref: '#/components/schemas/WhoisContact'
+
+        billing:
+          $ref: '#/components/schemas/WhoisContact'
+
+        technical:
+          $ref: '#/components/schemas/WhoisContact'
+
+        nameservers:
+          type: array
+          description: List of domain nameservers.
+          items:
+            type: string
+          example:
+            - cass.ns.cloudflare.com
+            - gerald.ns.cloudflare.com
+
+        statuses:
+          type: array
+          description: List of domain status values.
+          items:
+            type: string
+          example:
+            - clientTransferProhibited https://icann.org/epp#clientTransferProhibited
+
+    DomainDates:
+      type: object
+      properties:
+
+        create_date:
+          type: string
+          nullable: true
+          description: Domain creation date.
+          example: "2024-10-09"
+
+        update_date:
+          type: string
+          nullable: true
+          description: Last WHOIS update date.
+          example: "2025-07-12"
+
+        expiry_date:
+          type: string
+          nullable: true
+          description: Domain expiry date.
+          example: "2034-10-09"
+
+    Registrar:
+      type: object
+      properties:
+
+        id:
+          type: string
+          nullable: true
+          description: Registrar ID.
+          example: "1068"
+
+        name:
+          type: string
+          nullable: true
+          description: Registrar name.
+          example: "NAMECHEAP INC"
+
+        url:
+          type: string
+          nullable: true
+          description: Registrar website.
+          example: "http://www.namecheap.com"
+
+        whois_server:
+          type: string
+          nullable: true
+          description: Registrar WHOIS server.
+          example: "whois.namecheap.com"
+
+    WhoisContact:
+      type: object
+      properties:
+
+        name:
+          type: string
+          nullable: true
+          description: Contact name.
+
+        company:
+          type: string
+          nullable: true
+          description: Company or organization name.
+
+        email:
+          type: string
+          nullable: true
+          description: Contact email address.
+
+        phone:
+          type: string
+          nullable: true
+          description: Contact phone number.
+
+        fax:
+          type: string
+          nullable: true
+          description: Contact fax number.
+
+        address:
+          type: string
+          nullable: true
+          description: Street address.
+
+        city:
+          type: string
+          nullable: true
+          description: City.
+
+        state:
+          type: string
+          nullable: true
+          description: State, province, or region.
+
+        zip:
+          type: string
+          nullable: true
+          description: ZIP or postal code.
+
+        country:
+          type: string
+          nullable: true
+          description: Country name or country code.
+
+security:
+  - bearerAuth: []
