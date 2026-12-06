@@ -1,4 +1,4 @@
-# Free Parsed WHOIS API
+# Parsed WHOIS
 
 Get clean and structured WHOIS data for any domain name with the WhoisDataCenter Parsed WHOIS API.
 
